@@ -13,3 +13,5 @@ files are held to the standard they teach.
 - `examples/` must stay consistent with the templates they instantiate — if a
   template section changes, update both examples in the same commit.
 - Keep `SKILL.md` bodies under ~150 lines; push depth into `references/`.
+- `index.html` embeds copies of `references/` and `templates/`. After editing any of
+  those files, run `python3 scripts/embed_docs.py` in the same commit to re-sync.

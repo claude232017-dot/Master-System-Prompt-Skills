@@ -17,6 +17,18 @@ It has three parts:
 
 ## Quick start
 
+**Front-end (no install):** open `index.html` in a browser — double-click it, serve it with
+`python3 -m http.server`, or enable GitHub Pages on this repo. Pick a mode (system prompt /
+skill / review), paste your rough prompt, then either:
+
+- **Transform** — enter your Anthropic API key and get the result streamed in-page (the key
+  goes only to `api.anthropic.com`; stored locally only if you tick *remember*), or
+- **Copy prompt for Claude** — no key needed; copies the complete transformation prompt
+  (doctrine + template + your input) to paste into claude.ai or Claude Code.
+
+The page embeds the doctrine and templates, so it works offline. After editing anything in
+`references/` or `templates/`, run `python3 scripts/embed_docs.py` to re-sync it.
+
 **In this repo** (Claude Code picks up the skill automatically):
 
 ```
@@ -64,6 +76,8 @@ verified success without hedging. Full version with do/don't pairs:
 ## Layout
 
 ```
+index.html                             browser front-end (works from file:// or GitHub Pages)
+scripts/embed_docs.py                  re-syncs the docs embedded in index.html
 .claude/skills/build/SKILL.md          the builder skill
 references/
   fable-5-principles.md                the operating doctrine (10 principles)
