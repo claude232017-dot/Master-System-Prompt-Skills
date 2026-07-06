@@ -1,11 +1,11 @@
 ---
 name: build
-description: Build or tighten a precision system prompt or a Claude Code skill using
-  the Fable 5 doctrine. Use when the user asks to create, write, design, improve,
-  review, or tighten a system prompt, agent prompt, prompt template, or skill. Not
-  for compiling/building code, and not for answering one-off questions that need a
-  quick prompt suggestion inline.
-argument-hint: "[prompt|skill|review] [what it's for, or path to existing file]"
+description: Build or tighten a precision system prompt, task prompt, or Claude Code
+  skill using the Fable 5 doctrine. Use when the user asks to create, write, design,
+  improve, enhance, review, or tighten a system prompt, agent prompt, task prompt,
+  one-off prompt, prompt template, or skill. Not for compiling/building code, and not
+  for answering questions that merely mention a prompt.
+argument-hint: "[prompt|task|skill|review] [what it's for, or path to existing file]"
 ---
 
 # build
@@ -13,6 +13,8 @@ argument-hint: "[prompt|skill|review] [what it's for, or path to existing file]"
 A successful run produces one of:
 - **prompt mode** — a complete system prompt (a filled instance of the master
   template) written to a file the user names, or `prompts/<agent-name>.md` by default.
+- **task mode** — an enhanced single ask (a filled instance of the task-prompt
+  template), returned in the reply by default — it's a message to send, not a file.
 - **skill mode** — a complete skill directory (`SKILL.md`, plus `references/` or
   `scripts/` only if warranted) at `.claude/skills/<name>/` by default.
 - **review mode** — the user's existing prompt or skill file, tightened in place,
@@ -35,10 +37,11 @@ concluding anything is missing.
 
 ## Step 1 — Determine mode and ground
 
-Mode comes from the argument or the request: creating something new → **prompt** or
-**skill**; an existing file was named or pasted → **review**. If genuinely ambiguous
-(e.g. "make me something that handles releases" could be a prompt or a skill), ask —
-one question, with a recommendation.
+Mode comes from the argument or the request: standing instructions an agent runs
+under → **prompt**; a single ask the user is about to send → **task**; a reusable
+procedure → **skill**; an existing file or prompt was named or pasted to improve →
+**review**. If genuinely ambiguous (e.g. "make me something that handles releases"
+could be a prompt or a skill), ask — one question, with a recommendation.
 
 Then ground before designing:
 - **review mode:** read the target file in full. If it's a skill, read its whole
@@ -63,7 +66,9 @@ recommended option:
 | Hard limits | Anything flatly prohibited |
 
 For **skill mode**, additionally: trigger phrasings (how users will actually ask) and
-at least one near-miss that should *not* trigger it.
+at least one near-miss that should *not* trigger it. For **task mode**, the brief is
+lighter — goal, context the model can't infer, constraints/non-goals, deliverable
+shape, done condition; skip rows that genuinely don't apply rather than padding them.
 
 Do not proceed with an empty "Failure modes" row. If the user shrugs, derive the
 likely failures yourself from the job description — every escape hatch in the output
@@ -75,6 +80,10 @@ traces back to this row.
   placeholder from the brief; adapt the pre-filled operating principles to the
   domain; delete sections that don't apply and all HTML comments. Write 1–3 examples
   including one edge case that exercises an escape hatch.
+- **task mode:** instantiate `templates/task-prompt.md`. Keep the user's voice and
+  roughly the input's length class — add precision, not bulk. Add only what the
+  brief shows is missing; never add role-play preambles or emphasis inflation. If
+  the goal itself is ambiguous, return clarifying questions instead of a guess.
 - **skill mode:** instantiate `templates/skill-template/SKILL.md`. Write the
   description with triggers and non-triggers from the brief. Steps follow the
   procedure rules in `skill-authoring.md`: ground first, one action per step,
@@ -108,6 +117,7 @@ concrete ways** to comply with the words while defeating the intent — for each
 write the exploit as one sentence, then close the hole *in the clause where it
 lives*, not with a general warning at the top. If you cannot find three, you have not
 read hard enough; the third one is usually in the escape hatches or the examples.
+Task mode: a short ask has less surface — at least one exploit, up to three.
 
 ## Step 6 — Deliver
 

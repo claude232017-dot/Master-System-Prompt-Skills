@@ -1,6 +1,6 @@
 # Master System Prompt Skills
 
-A toolkit for building system prompts and Claude Code skills the way Fable 5 works:
+A toolkit for building system prompts, task prompts, and Claude Code skills the way Fable 5 works:
 grounded in evidence before acting, precise enough that every instruction is testable,
 verified by observation rather than assumption, and reported outcome-first.
 
@@ -19,7 +19,7 @@ It has three parts:
 
 **Front-end (no install):** open `index.html` in a browser — double-click it, serve it with
 `python3 -m http.server`, or enable GitHub Pages on this repo. Pick a mode (system prompt /
-skill / review), paste your rough prompt, then either:
+task prompt / skill / review), paste your rough prompt, then either:
 
 - **Transform** — enter your Anthropic API key and get the result streamed in-page (the key
   goes only to `api.anthropic.com`; stored locally only if you tick *remember*), or
@@ -33,6 +33,7 @@ The page embeds the doctrine and templates, so it works offline. After editing a
 
 ```
 /build prompt an agent that triages support tickets
+/build task analyze my sales csv and find what changed
 /build skill deploy-preview
 /build review path/to/existing-prompt.md
 ```
@@ -53,7 +54,8 @@ the HTML comments, and debug it against real inputs using the iteration loop in
 
 ## What the builder does
 
-Three modes — **prompt** (a filled system prompt), **skill** (a complete
+Four modes — **prompt** (a filled system prompt: standing instructions for an agent),
+**task** (an enhanced single ask, ready to send), **skill** (a complete
 `.claude/skills/<name>/` directory), **review** (tighten an existing prompt or skill
 in place). Every mode runs the same pipeline:
 
@@ -85,9 +87,11 @@ references/
   skill-authoring.md                   triggers, procedures, progressive disclosure
 templates/
   master-system-prompt.md              fill-in system prompt, doctrine pre-wired
+  task-prompt.md                       fill-in single ask (the everyday enhancer)
   skill-template/SKILL.md              fill-in skill scaffold
 examples/
   system-prompt-code-reviewer.md       a finished instance of the master template
+  task-prompt-sales-analysis.md        a rough ask upgraded with the task template
   skill-release-notes/SKILL.md         a finished instance of the skill template
 ```
 

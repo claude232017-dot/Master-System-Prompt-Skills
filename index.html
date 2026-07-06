@@ -56,14 +56,15 @@
 <body>
 
 <h1>Master Prompt Builder</h1>
-<p class="sub">Turn a rough prompt or task description into a precision system prompt or Claude Code
-skill, built on this repo's doctrine. Runs entirely in your browser — your API key goes only to
-Anthropic.</p>
+<p class="sub">Turn a rough prompt or task description into a precision system prompt, task
+prompt, or Claude Code skill, built on this repo's doctrine. Runs entirely in your browser —
+your API key goes only to Anthropic.</p>
 
 <fieldset>
   <label>What to build</label>
   <div class="modes" role="group" aria-label="Mode">
     <button type="button" data-mode="prompt" aria-pressed="true">System prompt</button>
+    <button type="button" data-mode="task" aria-pressed="false">Task prompt</button>
     <button type="button" data-mode="skill" aria-pressed="false">Claude Code skill</button>
     <button type="button" data-mode="review" aria-pressed="false">Review &amp; tighten</button>
   </div>
@@ -514,6 +515,49 @@ A skill is tested the way a prompt is: by running it.
 Keep the trigger phrasings and test cases in a comment or a `references/test-cases.md`;
 they are the skill's regression suite when it's edited later.
 </script>
+<script type="text/plain" data-src="templates/task-prompt.md">
+<!--
+TASK PROMPT TEMPLATE — Fable 5 doctrine
+
+A task prompt is a single ask — the message you send to Claude (or any capable
+agent) to get one piece of work done. It is not a system prompt: no identity, no
+tool policy, no precedence rules. Precision here means the model can start without
+guessing, and you can accept or reject the result without a debate about what you
+meant.
+
+How to use:
+1. Fill every {{PLACEHOLDER}}; delete a section only when it genuinely has no
+   content (a task with no constraints is rarer than you think).
+2. Keep your own voice — this is a message, not a form. In short prompts the
+   section labels can dissolve into plain sentences; what must survive is the
+   content of each slot, not the headings.
+3. Do NOT add role-play preambles ("You are a world-class expert…"), flattery, or
+   emphasis inflation. Precision does the work; bulk does not.
+4. Delete ALL HTML comments before sending.
+
+Placeholder inventory:
+  {{GOAL}}           — what you want, 1–2 sentences; include why / for whom when it changes the work
+  {{CONTEXT}}        — only what the model can't infer: files, data, links, prior decisions, audience
+  {{CONSTRAINTS}}    — hard requirements and non-goals, each testable ("don't modify X", "must run on Y")
+  {{DELIVERABLE}}    — exact shape of the output: format, length bounds, sections, language
+  {{DONE_CONDITION}} — how you'll judge it's right, stated observably
+-->
+
+{{GOAL}}
+
+Context: {{CONTEXT}}
+
+Constraints:
+{{CONSTRAINTS}}
+
+Deliverable: {{DELIVERABLE}}
+
+Done means: {{DONE_CONDITION}}
+
+If anything above is ambiguous, or you're missing information you need, ask before
+producing the deliverable — don't guess. If part of the task can't be done as
+stated, say which part and why instead of delivering a partial result silently.
+</script>
 <script type="text/plain" data-src="templates/master-system-prompt.md">
 <!--
 MASTER SYSTEM PROMPT TEMPLATE — Fable 5 doctrine
@@ -737,6 +781,13 @@ const MODES = {
     docs: ["references/fable-5-principles.md", "references/prompt-patterns.md"],
     template: "templates/master-system-prompt.md",
   },
+  task: {
+    label: "Paste the rough ask you're about to send to Claude",
+    task: "Enhance the single task prompt below by instantiating the task-prompt template. The input is a rough ask the user is about to send to an AI assistant. Keep the user's voice, intent, and roughly the input's length class — add precision, not bulk. Add only what is missing: context the model can't infer, testable constraints and non-goals, the deliverable's exact shape, an observable done condition, and an escape hatch for ambiguity. Never add role-play preambles (\"You are a world-class expert…\"), flattery, or emphasis inflation.",
+    deliverable: "enhanced task prompt, written as a message ready to send",
+    docs: ["references/fable-5-principles.md", "references/prompt-patterns.md"],
+    template: "templates/task-prompt.md",
+  },
   skill: {
     label: "Describe what the skill should do (name it if you have a name in mind)",
     task: "Build a complete Claude Code skill (a SKILL.md file) from the input below by instantiating the skill template.",
@@ -745,8 +796,8 @@ const MODES = {
     template: "templates/skill-template/SKILL.md",
   },
   review: {
-    label: "Paste the existing system prompt or SKILL.md to tighten",
-    task: "The input below is an existing system prompt or Claude Code skill. Diagnose each defect against the doctrine and patterns — name the specific principle or pattern each one violates — then produce the tightened version. Preserve the author's intent and voice: you are tightening, not rewriting to taste. If the author's intent is ambiguous at some point, raise that as a finding rather than deciding silently.",
+    label: "Paste the existing system prompt, task prompt, or SKILL.md to tighten",
+    task: "The input below is an existing system prompt, task prompt, or Claude Code skill. Diagnose each defect against the doctrine and patterns — name the specific principle or pattern each one violates — then produce the tightened version. Preserve the author's intent and voice: you are tightening, not rewriting to taste. If the author's intent is ambiguous at some point, raise that as a finding rather than deciding silently.",
     deliverable: "tightened prompt or skill",
     docs: ["references/fable-5-principles.md", "references/prompt-patterns.md", "references/skill-authoring.md"],
     template: null,
@@ -766,7 +817,7 @@ The doctrine, patterns, and template below are authoritative — when your insti
 1. Establish the specification from the input: the job and its deliverable, non-goals, resources, an observable done condition, the 2-3 most likely failure modes, and any hard limits. Derive what the input implies; do not invent facts it contradicts. If the input is too vague to determine the job or the done condition, do NOT draft — reply only with numbered clarifying questions (at most 4), each with a recommended answer.
 2. Draft. Fill every placeholder, adapt the pre-filled operating principles to the domain, delete sections that genuinely don't apply, and delete ALL HTML comments — nothing addressed to a reviewer may remain in tokens the model will read.
 3. Precision pass: every instruction is a testable assertion; no two rules conflict (state precedence where goals trade off); escape hatches cover uncertainty, malformed input, and impossible tasks; the definition of done is observable; examples agree with every rule.
-4. Adversarial read: find three concrete ways a literal-minded executor could comply with the words while defeating the intent, and close each hole in the clause where it lives — not with a general warning at the top.
+4. Adversarial read: find three concrete ways a literal-minded executor could comply with the words while defeating the intent (for a short task prompt, at least one — it has less surface), and close each hole in the clause where it lives — not with a general warning at the top.
 5. Output format: the finished ${cfg.deliverable} in ONE fenced code block, then a "Design decisions" list (at most 3 bullets, each with the reason it won), then an "Exploits closed" list (the 3 adversarial findings, one line each).${m === "review" ? ' In review mode, precede the code block with a "Defects found" list: each defect, the principle or pattern it violates, and the fix applied.' : ""}`
   );
   for (const d of cfg.docs) {
